@@ -1236,10 +1236,19 @@ body:has(#app.webmode) .lang-sw{display:none}
   #apps .acct-wrap{margin-bottom:auto!important}
   #dash .dash-down{margin-top:auto!important;padding-top:20px}
   #dashBox{margin-bottom:0}
-  html:has(.app.home){scroll-snap-type:y proximity}
+  html:has(.app.home){scroll-snap-type:y mandatory}
   #heroScr,#apps,#dash{scroll-snap-align:start}
 }
 @media (min-width:761px) and (max-height:640px){html:has(.app.home){scroll-snap-type:none}}
+
+@media (min-width:761px) and (max-width:1150px){
+  .hero-scr.v2 .orbit-stage{grid-template-columns:clamp(150px,18vw,190px) minmax(0,1fr) clamp(150px,18vw,190px)!important;column-gap:clamp(14px,2.4vw,28px)!important;padding:0 8px}
+  .hero-scr.v2 .sa-col{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important}
+  .hero-scr.v2 .sa-m{padding:12px 14px!important;flex:none!important}
+  .hero-scr.v2 .sa-m .h{white-space:normal!important;font-size:9.5px!important;line-height:1.25}
+  .hero-scr.v2 .sa-m b{font-size:18px!important}
+  .hero-scr.v2 .sa-m .sub{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -1970,6 +1979,17 @@ function secMark(i){const v=$("#v-accueil");if(v)v.dataset.sec=i;const nd=$("#na
 let secLock=0;function secGo(i){secMark(i);window.scrollTo({top:secY(i),behavior:"smooth"})}
 (function(){let st=0;window.addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{if((location.hash||"#accueil")==="#accueil")secMark(secCur())},60)},{passive:true});secMark(0)})();
 function toApps(smooth){window.scrollTo({top:secY(1),behavior:smooth?"smooth":"auto"})}
+(function(){let lockUntil=0,lockStart=0;
+  const onAcc=()=>((location.hash||"#accueil")==="#accueil")&&matchMedia("(min-width:761px)").matches&&!$("#app").classList.contains("sliding")&&$("#ob").hidden&&!document.querySelector("#modal.show,#drawerWrap.open");
+  window.addEventListener("wheel",e=>{if(!onAcc()||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;const now=Date.now();
+    if(now<lockUntil){e.preventDefault();if(now-lockStart<2600)lockUntil=Math.max(lockUntil,now+260);return}
+    if(Math.abs(e.deltaY)<4)return;const y=scrollY,dir=e.deltaY>0?1:-1;
+    let c=0;[0,1,2].forEach(k=>{if(secY(k)<=y+10)c=k});const el=secEl(c);const top=secY(c),bot=el?Math.round(el.getBoundingClientRect().bottom+y-innerHeight):top;
+    let target=null;
+    if(dir>0){if(bot>y+10)target=Math.min(bot,c<2?secY(c+1):bot);else if(c<2)target=secY(c+1)}
+    else{if(y>top+10)target=top;else if(c>0){const pe=secEl(c-1),pb=pe?Math.round(pe.getBoundingClientRect().bottom+y-innerHeight):secY(c-1);target=Math.max(secY(c-1),pb)}}
+    if(target==null)return;e.preventDefault();lockStart=now;lockUntil=now+850;const ns=[0,1,2].reduce((a,k)=>secY(k)<=target+10?k:a,0);secMark(ns);window.scrollTo({top:target,behavior:"smooth"})},{passive:false});
+})();
 function goHome(){const app=$("#app");if(app.classList.contains("sliding"))return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.hash="#accueil";return}
   app.classList.add("sliding");const e=$("#v-equipe");e.classList.add("slide-out-down");
   setTimeout(()=>{e.classList.remove("slide-out-down");location.hash="#accueil";const a=$("#v-accueil");const sd=()=>{secMark(1);toApps(false)};setTimeout(sd,0);setTimeout(sd,120);setTimeout(sd,600);setTimeout(sd,900);setTimeout(()=>{document.querySelectorAll(".rv").forEach(x=>x.classList.add("in"))},150);a.classList.add("slide-in-top");setTimeout(()=>{a.classList.remove("slide-in-top");app.classList.remove("sliding")},560)},480)}
