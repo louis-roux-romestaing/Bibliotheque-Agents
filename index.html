@@ -1228,6 +1228,16 @@ body:has(#app.webmode) .lang-sw{display:none}
 @media (min-width:761px) and (max-height:700px){
   #apps .app-b p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+@media (min-width:761px){
+  #apps{justify-content:flex-start!important;padding:22px 0 20px!important}
+  #apps .tt-up,#dash .tt-up{margin:0 auto!important;flex:none}
+  #apps .hs-head{margin-top:auto!important}
+  #apps .acct-wrap{margin-top:auto!important;padding-top:24px}
+  #dash{justify-content:flex-start!important;padding:6px 0 22px!important}
+  #dash .hs-head{margin-top:auto!important}
+  #dash .dash-down{margin-top:auto!important;padding-top:24px}
+}
 </style>
 </head>
 <body>
@@ -1951,8 +1961,10 @@ let rvObs=null;function revealInit(){if(!("IntersectionObserver" in window)){doc
 document.addEventListener("click",e=>{if(e.target.closest("[data-libcreate]")){copy("Utilise le skill createur-agent du Socle du cabinet. Je veux créer [une compétence / une routine / un agent] pour : [décrivez le besoin, la fréquence, ce que vous voulez recevoir]. Pose-moi les questions nécessaires, rédige-la selon les règles du cabinet, puis indique-moi à quel agent l'ajouter.","Demande copiée : collez-la dans "+TOOLS[tool].nom);return}
   const a=e.target.closest("[data-libask]");if(a){e.preventDefault();location.href="mailto:"+ASK_MAIL+"?subject="+encodeURIComponent("Apana Hub : demande d'ajout")+"&body="+encodeURIComponent("Bonjour,\n\nNous aimerions ajouter à la bibliothèque :\n- Type (compétence, routine ou agent) :\n- Besoin :\n- Logiciels Apana concernés :\n\nCabinet : "+((params.cabinet||"").trim()))}});
 const ASK_MAIL="";
-function secY(i){if(i===0)return 0;if(matchMedia("(min-width:761px)").matches){const s=i===1?$("#apps"):$("#dash");if(s)return Math.min(Math.round(s.getBoundingClientRect().top+scrollY),document.documentElement.scrollHeight-innerHeight)}if(i===1){const h=$("#ttUp"),c=$("#acctBar")||$("#appsBox");if(!h||!c)return 0;const hh=h.getBoundingClientRect().top+scrollY,cb=c.getBoundingClientRect().bottom+scrollY;let y=hh-28;if(cb-y>innerHeight)y=cb-innerHeight+24;return Math.max(0,y)}
+function secY(i){if(i===0)return 0;if(matchMedia("(min-width:761px)").matches){fitDash();if(i===2){const a=$("#acctBar");if(a)return Math.min(Math.round(a.getBoundingClientRect().top+scrollY-16),document.documentElement.scrollHeight-innerHeight)}const s=i===1?$("#apps"):$("#dash");if(s)return Math.min(Math.round(s.getBoundingClientRect().top+scrollY),document.documentElement.scrollHeight-innerHeight)}if(i===1){const h=$("#ttUp"),c=$("#acctBar")||$("#appsBox");if(!h||!c)return 0;const hh=h.getBoundingClientRect().top+scrollY,cb=c.getBoundingClientRect().bottom+scrollY;let y=hh-28;if(cb-y>innerHeight)y=cb-innerHeight+24;return Math.max(0,y)}
   const h=$("#dashUp"),d=$("#dashDown");if(!h)return 0;const hh=h.getBoundingClientRect().top+scrollY;let y=hh-28;if(d){const db=d.getBoundingClientRect().bottom+scrollY;if(db-y>innerHeight)y=db-innerHeight+24}return Math.min(Math.max(0,y),document.documentElement.scrollHeight-innerHeight)}
+function fitDash(){const d=$("#dash"),a=$("#acctBar");if(!d||!a)return;if(!matchMedia("(min-width:761px)").matches){d.style.minHeight="";return}const off=d.getBoundingClientRect().top-a.getBoundingClientRect().top+16;d.style.minHeight=Math.max(0,innerHeight-off)+"px"}
+window.addEventListener("resize",()=>{try{fitDash()}catch(e){}});
 function secBottom(i){if(i>0&&matchMedia("(min-width:761px)").matches){const s=i===1?$("#apps"):$("#dash");if(s)return s.getBoundingClientRect().bottom+scrollY}const e=i===0?$("#heroScr"):i===1?($("#acctBar")||$("#appsBox")):$("#dashDown");return e?e.getBoundingClientRect().bottom+scrollY:0}
 function secCur(){const y=scrollY;if(y>=document.documentElement.scrollHeight-innerHeight-4)return 2;let best=0,bd=1e9;[0,1,2].forEach(i=>{const d=Math.abs(secY(i)-y);if(d<bd){bd=d;best=i}});return best}
 function secMark(i){const v=$("#v-accueil");if(v)v.dataset.sec=i;const nd=$("#navDash"),na=$('#nav a[data-v="accueil"]');const acc=(location.hash||"#accueil")==="#accueil";if(nd)nd.classList.toggle("on",acc&&i===1);if(na){na.classList.toggle("on",acc&&i!==1);na.classList.toggle("parent",acc&&i===1)}}
