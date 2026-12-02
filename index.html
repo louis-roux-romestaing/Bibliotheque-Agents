@@ -1122,7 +1122,7 @@ body:has(#app.webmode) .lang-sw{display:none}
 .hero-scr.v2 .sa-col{align-self:center}
 
 #v-accueil .tt-up{opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .45s ease .25s,transform .45s cubic-bezier(.2,.8,.2,1) .25s}
-#v-accueil[data-sec="1"] #ttUp,#v-accueil[data-sec="2"] #dashUp{opacity:1;transform:none;pointer-events:auto}
+#v-accueil #dashUp,#v-accueil[data-sec="1"] #ttUp{opacity:1;transform:none;pointer-events:auto}
 #dash{padding-top:50px}
 
 .orbit .orb-cab{white-space:nowrap;font-size:calc(14px*var(--os,1))}
@@ -1203,7 +1203,7 @@ body:has(#app.webmode) .lang-sw{display:none}
   .acct-wrap .acct-tx small{display:none}
 }
 
-#dashUp span{display:none}#dashUp{margin-bottom:18px}
+#dashUp span{display:none}#dashUp{margin:0 auto 22px}#dash{padding-top:34px!important}
 </style>
 </head>
 <body>
@@ -1930,7 +1930,7 @@ const ASK_MAIL="";
 function secY(i){if(i===0)return 0;if(i===1){const h=$("#ttUp"),c=$("#acctBar")||$("#appsBox");if(!h||!c)return 0;const hh=h.getBoundingClientRect().top+scrollY,cb=c.getBoundingClientRect().bottom+scrollY;let y=hh-28;if(cb-y>innerHeight)y=cb-innerHeight+24;return Math.max(0,y)}
   const h=$("#dashUp"),d=$("#dashDown");if(!h)return 0;const hh=h.getBoundingClientRect().top+scrollY;let y=hh-28;if(d){const db=d.getBoundingClientRect().bottom+scrollY;if(db-y>innerHeight)y=db-innerHeight+24}return Math.min(Math.max(0,y),document.documentElement.scrollHeight-innerHeight)}
 function secBottom(i){const e=i===0?$("#heroScr"):i===1?($("#acctBar")||$("#appsBox")):$("#dashDown");return e?e.getBoundingClientRect().bottom+scrollY:0}
-function secCur(){const y=scrollY;let best=0,bd=1e9;[0,1,2].forEach(i=>{const d=Math.abs(secY(i)-y);if(d<bd){bd=d;best=i}});return best}
+function secCur(){const y=scrollY;if(y>=document.documentElement.scrollHeight-innerHeight-4)return 2;let best=0,bd=1e9;[0,1,2].forEach(i=>{const d=Math.abs(secY(i)-y);if(d<bd){bd=d;best=i}});return best}
 function secMark(i){const v=$("#v-accueil");if(v)v.dataset.sec=i;const nd=$("#navDash"),na=$('#nav a[data-v="accueil"]');const acc=(location.hash||"#accueil")==="#accueil";if(nd)nd.classList.toggle("on",acc&&i===1);if(na){na.classList.toggle("on",acc&&i!==1);na.classList.toggle("parent",acc&&i===1)}}
 let secLock=0;function secGo(i){secLock=Date.now();secMark(i);window.scrollTo({top:secY(i),behavior:"smooth"})}
 (function(){const onAcc=()=>((location.hash||"#accueil")==="#accueil")&&!$("#app").classList.contains("sliding")&&$("#ob").hidden&&!document.querySelector("#modal.show,#drawerWrap.open");
