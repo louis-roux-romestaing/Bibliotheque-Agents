@@ -1504,6 +1504,17 @@ h1,h2,h3,h4,b,strong,.tag2 .l2,.hs-head h2,#title{font-weight:700}
 .ob-isteps .istep .ihead p,#steps .istep .ihead p{display:none}
 .lic-more{margin-top:4px;font-size:12.5px;color:var(--muted)}.lic-more summary{cursor:pointer;color:var(--ink);text-decoration:underline;font-size:12px}
 .lic-more span{display:block;margin-top:4px}
+
+.app.sliding>aside,.app.sliding>aside *{transition:none!important}
+.app.sl-out main{animation:mOut .3s cubic-bezier(.6,0,.4,1) forwards}
+.app.sl-out-down main{animation:mOutDown .3s cubic-bezier(.6,0,.4,1) forwards}
+.app.sl-hold main{opacity:0}
+.app.sl-in main{animation:mIn .42s cubic-bezier(.2,.8,.2,1)}
+.app.sl-in-top main{animation:mInTop .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes mOut{to{opacity:0;transform:translateY(-40px)}}
+@keyframes mOutDown{to{opacity:0;transform:translateY(40px)}}
+@keyframes mIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes mInTop{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -2244,13 +2255,14 @@ window.addEventListener("wheel",e=>{const n=Date.now();if(window._wb&&n<window._
     else{if(y>top+10)target=top;else if(c>0){const pe=secEl(c-1),pb=pe?Math.round(pe.getBoundingClientRect().bottom+y-innerHeight):secY(c-1);target=Math.max(secY(c-1),pb)}}
     if(target==null)return;e.preventDefault();lockStart=now;lockUntil=now+850;const ns=[0,1,2].reduce((a,k)=>secY(k)<=target+10?k:a,0);secMove(target);secMark(ns);window.scrollTo({top:target,behavior:"smooth"})},{passive:false});
 })();
-function goHome(){const app=$("#app");if(app.classList.contains("sliding"))return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.hash="#accueil";return}
-  app.classList.add("sliding");const e=$("#v-equipe");e.classList.add("slide-out-down");
-  setTimeout(()=>{e.classList.remove("slide-out-down");location.hash="#accueil";const a=$("#v-accueil");const sd=()=>{secMark(1);toApps(false)};setTimeout(sd,0);setTimeout(sd,120);setTimeout(sd,600);setTimeout(sd,900);setTimeout(()=>{document.querySelectorAll(".rv").forEach(x=>x.classList.add("in"))},150);a.classList.add("slide-in-top");setTimeout(()=>{a.classList.remove("slide-in-top");app.classList.remove("sliding")},560)},480)}
-
+function goHome(){const app=$("#app");if(app.classList.contains("sliding"))return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.hash="#accueil";setTimeout(()=>toApps(false),60);return}
+  app.classList.add("sliding","sl-out-down");
+  setTimeout(()=>{app.classList.remove("sl-out-down");app.classList.add("sl-hold");location.hash="#accueil";const sd=()=>{secMark(1);toApps(false)};document.querySelectorAll(".rv").forEach(x=>x.classList.add("in"));setTimeout(sd,0);setTimeout(sd,80);
+    setTimeout(()=>{sd();app.classList.remove("sl-hold");app.classList.add("sl-in-top");setTimeout(()=>{app.classList.remove("sl-in-top","sliding")},420)},160)},300)}
 function goTeam(){const app=$("#app");if(app.classList.contains("sliding"))return;const r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(r){location.hash="#equipe";return}
-  app.classList.add("sliding");const a=$("#v-accueil");a.classList.add("slide-out");
-  setTimeout(()=>{a.classList.remove("slide-out");location.hash="#equipe";window.scrollTo(0,0);const e=$("#v-equipe");e.classList.add("slide-in");setTimeout(()=>{e.classList.remove("slide-in");app.classList.remove("sliding")},560)},480)}
+  app.classList.add("sliding","sl-out");
+  setTimeout(()=>{app.classList.remove("sl-out");app.classList.add("sl-hold");location.hash="#equipe";window.scrollTo(0,0);
+    setTimeout(()=>{window.scrollTo(0,0);app.classList.remove("sl-hold");app.classList.add("sl-in");setTimeout(()=>{app.classList.remove("sl-in","sliding")},420)},120)},300)}
 document.addEventListener("click",e=>{if(e.target.closest("#dashDown")){goTeam();return}if(e.target.closest("#eqUp")){goHome();return}if(e.target.closest("#ttTeam")){e.preventDefault();goTeam();return}if(e.target.closest("#navDash")){e.preventDefault();if((location.hash||"#accueil")==="#accueil"&&!$("#app").classList.contains("sliding")){secGo(1)}else{location.hash="#accueil";const f=()=>{secMark(1);window.scrollTo({top:secY(1)})};setTimeout(f,60);setTimeout(f,300);setTimeout(()=>{document.querySelectorAll(".rv").forEach(x=>x.classList.add("in"));f()},650)}return}if(e.target.closest("#ttUp")){secGo(0);return}if(e.target.closest("#appsDown")){secGo(1+1);return}if(e.target.closest("#dashUp")){secGo(1);return}if(e.target.closest("#ttDown")){secGo(1)}});
 let wheelAcc=0;window.addEventListener("wheel",e=>{return;if((location.hash||"#accueil")!=="#accueil"||!$("#ob").hidden||e.deltaY<=0){wheelAcc=0;return}
   if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4){wheelAcc+=e.deltaY;if(wheelAcc>260){wheelAcc=0;goTeam()}}},{passive:true});
